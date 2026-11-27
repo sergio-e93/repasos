@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario de estudio y repasos · A1.2004</title>
+<style>
+:root{--verde:#007A33;--fila:#EFF6F1;--resalte:#D5EBDC;--linea:#B5CFBD;--gris:#676767;--rojo:#B3261E;--ambar:#B26A00}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Ubuntu,Arial,sans-serif;font-size:14px;color:#1d1d1d;background:#f6f8f7}
+header{background:var(--verde);color:#fff;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+header h1{font-size:17px;margin:0}
+header .sub{font-size:12px;opacity:.9}
+main{display:grid;grid-template-columns:minmax(330px,1fr) minmax(420px,1.35fr);gap:14px;padding:14px;max-width:1500px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--linea);border-radius:6px;overflow:hidden}
+.card h2{margin:0;background:var(--verde);color:#fff;font-size:14px;padding:6px 10px}
+.card .in{padding:10px}
+button{font:inherit;cursor:pointer;border:1px solid var(--verde);background:#fff;color:var(--verde);border-radius:4px;padding:3px 9px}
+button:hover{background:var(--fila)}
+button.prim{background:var(--verde);color:#fff}
+button.peq{padding:1px 7px;font-size:12px}
+.nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nav input[type=date]{font:inherit;padding:2px 4px}
+.fecha{font-weight:600;font-size:15px;color:var(--verde)}
+ul.lista{list-style:none;margin:4px 0 8px;padding:0}
+ul.lista li{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 6px;border-bottom:1px solid var(--fila)}
+ul.lista li:nth-child(odd){background:var(--fila)}
+.atr{color:var(--rojo);font-weight:600}
+.vacio{color:var(--gris);font-style:italic;padding:4px 6px}
+.etq{font-size:11px;color:var(--gris)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{border:1px solid var(--linea);background:#fff;color:#333;border-radius:4px;padding:2px 6px;font-size:12px;cursor:pointer;line-height:1.3}
+.chip:hover{border-color:var(--verde)}
+.chip.v1{background:var(--resalte);border-color:var(--verde)}
+.chip.v2{background:#9fd3b0;border-color:var(--verde)}
+.chip.v3{background:var(--verde);color:#fff}
+.chip.hoy{outline:2px solid var(--ambar)}
+.chip small{opacity:.8}
+.leyenda{font-size:11px;color:var(--gris);margin:6px 0}
+.leyenda span{display:inline-block;width:11px;height:11px;border:1px solid var(--verde);vertical-align:-1px;margin:0 3px 0 8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal .dn{font-size:11px;font-weight:600;color:var(--verde);text-align:center}
+.cal .d{min-height:62px;border:1px solid var(--linea);border-radius:4px;padding:3px;font-size:11px;cursor:pointer;background:#fff}
+.cal .d.otro{opacity:.4}
+.cal .d.sel{outline:2px solid var(--verde)}
+.cal .d.hoy{background:#fff7e6}
+.cal .d.exam{background:#fde8e7}
+.cal .num{font-weight:600}
+.b{display:inline-block;border-radius:3px;padding:0 4px;margin:1px 1px 0 0;color:#fff;font-size:10px}
+.b.e{background:var(--verde)}.b.r{background:var(--ambar)}.b.a{background:var(--rojo)}.b.ok{background:#7a7a7a}.b.p{background:#4a78b5}
+.barra{height:10px;background:var(--fila);border:1px solid var(--linea);border-radius:5px;overflow:hidden}
+.barra div{height:100%;background:var(--verde)}
+.fila2{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
+input.txt{font:inherit;padding:2px 5px;width:120px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:5px;display:none;gap:10px;align-items:center;z-index:9}
+#toast button{border-color:#fff;color:#fff;background:transparent}
+.plan h3{font-size:13px;margin:6px 0 3px;color:var(--verde)}
+.aviso{background:#fff7e6;border:1px solid #f0c674;padding:5px 8px;border-radius:4px;font-size:12px;margin-bottom:8px}
+.diaPlan{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-bottom:1px solid var(--fila)}.diaPlan.selp{background:#fff7e6}.diaLab{min-width:78px;text-align:left}
+.guia h3{font-size:13px;color:var(--verde);margin:8px 0 3px}.guia h3:first-child{margin-top:0}.guia ul,.guia ol{margin:0 0 4px;padding-left:18px}.guia li{margin:2px 0;line-height:1.35}
+.tabs button.act{background:var(--verde);color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Junta de Andalucía · Calendario de estudio y repasos</h1>
+  <div class="sub">Cuerpo Superior Facultativo · Ingeniería Industrial (A1.2004) · Acceso libre</div></div>
+  <div class="nav">
+    <button id="bPrev">‹</button>
+    <input type="date" id="fSel">
+    <button id="bNext">›</button>
+    <button id="bHoy" class="prim">Hoy</button>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="card"><h2 id="tDia">Día</h2><div class="in">
+    <div id="avisoCopia"></div>
+    <div class="etq">Plan del día (pulsa un tema para marcarlo estudiado; * = versión de estudio)</div>
+    <div class="chips" id="planDia" style="margin:3px 0 8px"></div>
+    <div class="etq">Repasos pendientes (los atrasados en rojo)</div>
+    <ul class="lista" id="lRepasos"></ul>
+    <div class="etq">Repasos ya hechos este día</div>
+    <ul class="lista" id="lHechos"></ul>
+    <div class="etq">Temas estudiados este día</div>
+    <ul class="lista" id="lEstudiados"></ul>
+  </div></div>
+
+  <div class="card" style="margin-top:14px"><h2>Marcar tema estudiado (en el día seleccionado)</h2><div class="in">
+    <div class="tabs fila2"><button data-g="I">Grupo I (común)</button><button data-g="II" class="act">Grupo II (específico)</button></div>
+    <div class="chips" id="chips"></div>
+    <div class="leyenda">Vueltas: <span style="background:#fff"></span>0 <span style="background:var(--resalte)"></span>1 <span style="background:#9fd3b0"></span>2 <span style="background:var(--verde)"></span>3 o más · contorno naranja: estudiado ese día. Pasa el ratón por encima para ver el nombre.</div>
+  </div></div>
+
+  <div class="card" style="margin-top:14px"><h2>Progreso</h2><div class="in" id="progreso"></div></div>
+
+  <div class="card" style="margin-top:14px"><h2>Guía rápida: qué estudiar y cómo</h2><div class="in guia">
+    <h3>Qué versión de cada tema</h3>
+    <ul>
+      <li><b>GII-N</b> (temario específico): <b>ficha</b> + <b>leer el escrito</b>. ≈ 1 h por tema. Los temas <b>GII 1–18</b>, versión ligera (≈ 40 min): casi no caen en el test.</li>
+      <li><b>GI-N</b> (temario común): solo la <b>ficha</b>. ≈ 25 min.</li>
+      <li><b>GI-N*</b> (con asterisco): <b>versión de estudio</b> del común (solo GI-14, 15, 16, 24 y 25). Ese día se estudian a la vez la versión de estudio y la ficha: cuentan como un solo tema.</li>
+      <li>El estudio completo del GII no se imprime; se consulta en pantalla si hace falta.</li>
+    </ul>
+    <h3>Cada tema nuevo</h3>
+    <ol>
+      <li>Lectura activa: subrayar solo cifras, plazos, órganos y artículos.</li>
+      <li>Las <b>20 preguntas tipo</b> sin mirar; marcar los fallos con un punto rojo.</li>
+      <li><b>Hoja en blanco</b> (5 min): epígrafes, normas clave y 4-5 cifras de memoria.</li>
+      <li>Marcarlo aquí como estudiado.</li>
+    </ol>
+    <h3>Repasos</h3>
+    <ul>
+      <li><b>1 y 7 días</b>: 5 min cada uno, solo puntos rojos, preguntas falladas y hoja en blanco.</li>
+      <li><b>21 días</b>: es la <b>2.ª vuelta</b> del tema (repaso completo de la ficha y el escrito). Al pulsar <b>✓ Bien</b> cuenta como una vuelta más y se programan sus siguientes repasos (la 3.ª vuelta caerá en enero).</li>
+      <li><b>✓ Bien</b>: repaso hecho. <b>↺ Flojo</b>: los repasos de ese tema vuelven a empezar desde ese día.</li>
+      <li>Los repasos van antes que los temas nuevos: no se dejan para otro día.</li>
+    </ul>
+    <h3>Fases</h3>
+    <ul>
+      <li><b>1.ª vuelta</b>: el plan día a día (4 h/día, repasos incluidos).</li>
+      <li><b>2.ª vuelta</b>: los repasos de 21 días, más los 4 exámenes reales (A1 2019-21 y 2022-23, A2 2020-21 y 2022-23) cronometrados y con penalización.</li>
+      <li><b>Enero, hasta el 15/01</b>: 3.ª y 4.ª vuelta de todas las fichas a ritmo rápido y 2 simulacros de 210 min. Aptitudes, 15 min al día.</li>
+      <li><b>Del 16/01 al examen</b>: 5.ª y 6.ª vuelta exprés de fichas, sin material nuevo.</li>
+      <li><b>Escritos</b>: se memorizan después del primer ejercicio (≈ 2 al día).</li>
+    </ul>
+    <h3>En el examen tipo test</h3>
+    <ul><li>Acierto +1,20; error −0,40. Contesta si descartas con seguridad al menos una opción; si no, en blanco.</li></ul>
+    <h3>Datos</h3>
+    <ul><li>Se guardan solos en este navegador. <b>Exportar copia</b> una vez por semana y para pasar los datos entre Windows y Ubuntu.</li></ul>
+  </div></div>
+</section>
+
+<section>
+  <div class="card"><h2>Calendario</h2><div class="in">
+    <div class="fila2"><button id="mPrev" class="peq">‹ Mes</button><span id="tMes" class="fecha"></span><button id="mNext" class="peq">Mes ›</button></div>
+    <div class="cal" id="cal"></div>
+    <div class="leyenda"><b class="b e">E</b> temas estudiados · <b class="b r">R</b> repasos previstos · <b class="b a">R</b> repasos atrasados · <b class="b ok">✓</b> repasos hechos · <b class="b p">P</b> temas del plan pendientes · <b class="b a">!</b> examen o simulacro · fondo rojo: examen</div>
+  </div></div>
+
+  <div class="card plan" style="margin-top:14px"><h2>Plan de la semana, día a día</h2><div class="in" id="plan"></div></div>
+
+  <div class="card" style="margin-top:14px"><h2>Ajustes y copia de seguridad</h2><div class="in">
+    <div class="fila2">Intervalos de repaso (días): <input class="txt" id="iInt"> <button class="peq" id="bInt">Guardar</button></div>
+    <div class="fila2">Empezar el plan el día: <input type="date" id="iIni"> <button class="peq" id="bIni">Guardar</button> <button class="peq" id="bPaus">Quitar aplazamientos</button></div>
+    <div class="etq" id="infoPlan" style="margin-bottom:4px"></div>
+    <div class="fila2">Fecha prevista del 1.<sup>er</sup> examen: <input type="date" id="iExam"> <button class="peq" id="bExam">Guardar</button></div>
+    <div class="fila2"><button id="bExp" class="prim">Exportar copia (.json)</button>
+      <label><button id="bImpBtn">Importar copia</button><input type="file" id="iImp" accept=".json,application/json" style="display:none"></label>
+      <button id="bBorrar" style="border-color:var(--rojo);color:var(--rojo)">Borrar todo</button></div>
+    <div class="etq">Los datos se guardan solos en este navegador. Para pasarlos entre el ordenador de Windows y el de Ubuntu (o si cambias el archivo de carpeta): «Exportar copia» en uno e «Importar copia» en el otro.</div>
+  </div></div>
+</section>
+</main>
+<div id="toast"><span id="tTxt"></span><button id="tUndo">Deshacer</button></div>
+
+<script>
+"use strict";
+const KEY="calendarioRepasosA12004_v1";
+const NOMBRES={
+ I:["Constitución","Órganos constitucionales","Organización territorial del Estado","Administración local","Municipio y provincia","CA de Andalucía. Estatuto","Organización andaluza I","Organización andaluza II","Administración de la Junta","Unión Europea","Libertades del mercado interior","Administración pública","Fuentes del Derecho administrativo","Órganos y acto administrativo","Procedimiento administrativo","Revisión de actos y recursos","Contratos I","Contratos II","Responsabilidad patrimonial y sanciones","Servicio público","Expropiación forzosa","Bienes de la Administración","Subvenciones","Función pública","Hacienda pública y presupuesto","Control de la actividad financiera","Administración electrónica","Ciudadano y administración electrónica","Protección de datos","Transparencia","Innovación y AP","Políticas públicas y calidad","PRL (común)","Igualdad: conceptos","Igualdad: normativa"],
+ II:["Industria andaluza","Sector eléctrico","Sector hidrocarburos","Energías renovables","Industria aeronáutica y aeroespacial","Industria química básica","Industria agroalimentaria","Industria de bienes de consumo","Industria de telecomunicaciones","Empresa","Constitución de empresas","Contabilidad","Finanzas","Calidad","Tecnología","TIC","Informática en la empresa","Empresa pública","Legislación básica de industria","Directiva de servicios","RIAT","Seguridad industrial","APQ","Seveso y protección civil","Seguridad contra incendios","Aparatos de elevación","Equipos a presión","Seguridad en instalaciones frigoríficas","Regulación UE de productos","Seguridad de máquinas","Productos de construcción","Tráfico y seguridad vial","ADR y ATP","Metrología","Propiedad industrial","Energía nuclear","Minería","Aguas","Ley del Sector Eléctrico","Reglamentación eléctrica y recarga","Producción renovable","Alta tensión","Baja tensión (REBT)","Hidrocarburos","Reglamentos de hidrocarburos","UE: mercancías","UE: I+D+i","UE: desarrollo regional","Políticas industriales del Estado","Política de ahorro, eficiencia y energía","Técnicas de mejora del trabajo","Seguridad en el trabajo I","Seguridad en el trabajo II","Higiene industrial I","Higiene industrial II","Ergonomía y psicosociología","PRL I","PRL II","Ámbito jurídico de la prevención","Legislación ambiental","Calidad del aire, ruido y luz","Contaminación atmosférica","Contaminación de aguas","Aguas de baño y consumo","Residuos y suelos","Gestión medioambiental","Instrumentos de prevención y control ambiental","Cambio climático","Responsabilidad medioambiental","Ordenación del territorio y urbanismo"]
+};
+function rng(a,b){const r=[];for(let i=a;i<=b;i++)r.push(i);return r}
+const II=(...l)=>l.flat().map(n=>"GII-"+n), I=(...l)=>l.flat().map(n=>"GI-"+n);
+const PLAN=[{"d": "2026-11-16", "h": "2026-11-22", "t": "1.ª vuelta · semana 1", "temas": ["GII-60", "GII-61", "GI-12", "GII-62", "GII-63", "GI-13", "GII-64", "GII-65", "GI-14", "GII-66", "GII-67", "GII-68", "GII-69", "GI-15", "GII-51", "GII-52", "GII-53"], "nota": "Repasos de 1 y 7 días: 5 min cada uno (puntos rojos + hoja en blanco)"}, {"d": "2026-11-23", "h": "2026-11-29", "t": "1.ª vuelta · semana 2", "temas": ["GII-54", "GI-16", "GII-55", "GII-56", "GII-57", "GII-58", "GI-17", "GII-59", "GII-39", "GI-18", "GII-40", "GII-41", "GI-19", "GII-42", "GII-43", "GI-20", "GII-44", "GII-45", "GI-21", "GII-50", "GII-23", "GI-22", "GII-24", "GII-25", "GI-23", "GII-26", "GII-27"], "nota": "Repasos de 1 y 7 días: 5 min cada uno"}, {"d": "2026-11-30", "h": "2026-12-06", "t": "1.ª vuelta · semana 3", "temas": ["GI-24", "GII-28", "GII-29", "GII-30", "GII-31", "GI-25", "GII-19", "GII-20", "GII-21", "GII-22", "GI-26", "GII-32", "GII-33", "GI-27", "GII-34", "GII-35", "GI-28", "GII-36", "GII-37", "GI-29", "GII-38", "GII-46", "GI-30", "GII-47", "GII-48"], "nota": "Repasos de 1 y 7 días: 5 min cada uno"}, {"d": "2026-12-07", "h": "2026-12-13", "t": "1.ª vuelta · semana 4", "temas": ["GI-31", "GII-49", "GII-70", "GI-32", "GII-1", "GII-2", "GI-33", "GII-3", "GII-4", "GI-34", "GII-5", "GII-6", "GI-35", "GII-7", "GII-8", "GI-1", "GII-9", "GII-10", "GI-2", "GII-11", "GII-12", "GI-3", "GII-13"], "nota": "Empiezan los repasos de 21 días = 2.ª vuelta de los temas de la semana 1. GII 1–18 en versión ligera (≈ 40 min). Aptitudes 15 min/día"}, {"d": "2026-12-14", "h": "2026-12-20", "t": "Final de la 1.ª vuelta + 2.ª vuelta", "temas": ["GII-14", "GI-4", "GII-15", "GII-16", "GI-5", "GII-17", "GII-18", "GI-6", "GI-7", "GI-8", "GI-9", "GI-10", "GI-11"], "nota": "Ver en el «Plan del día» el examen real A1 2019-21 (210 min + corrección)"}, {"d": "2026-12-21", "h": "2027-01-01", "t": "2.ª vuelta (repasos de 21 días)", "temas": [], "nota": "Haz los repasos de 21 días que marque la herramienta: cada uno es la 2.ª vuelta del tema y, al pulsar ✓ Bien, cuenta como vuelta. Exámenes reales A1 2022-23, A2 2020-21 y A2 2022-23 en los días que indica el «Plan del día». Repaso de los fallos"}, {"d": "2027-01-02", "h": "2027-01-15", "t": "3.ª y 4.ª vuelta de todas las fichas", "temas": [], "nota": "Termina los últimos repasos de 21 días. Todas las fichas a ritmo rápido (≈ 29 h) + puntos rojos. Dos simulacros de 210 min (ver «Plan del día»). Aptitudes 15 min/día"}, {"d": "2027-01-16", "h": "2027-01-31", "t": "Hasta el 1.er examen", "temas": [], "nota": "5.ª y 6.ª vuelta exprés de fichas · 1-2 simulacros · sin material nuevo"}];
+const NOTAS={"2026-12-15": "Examen real A1 2019-21: 210 min + corrección", "2026-12-22": "Examen real A1 2022-23: 210 min + corrección", "2026-12-29": "Examen A2 2020-21: 210 min + corrección", "2026-12-30": "Examen A2 2022-23: 210 min + corrección", "2027-01-09": "Simulacro completo de 210 min", "2027-01-14": "Simulacro completo de 210 min"};
+const DIARIO={"2026-11-18": ["GII-60", "GII-61", "GI-12", "GII-62"], "2026-11-19": ["GII-63", "GI-13", "GII-64", "GII-65"], "2026-11-20": ["GI-14*", "GII-66", "GII-67", "GI-14"], "2026-11-21": ["GII-68", "GII-69", "GI-15*"], "2026-11-22": ["GII-51", "GII-52", "GI-15", "GII-53"], "2026-11-23": ["GII-54", "GI-16*", "GII-55"], "2026-11-24": ["GII-56", "GI-16", "GII-57", "GII-58", "GI-17"], "2026-11-25": ["GII-59", "GII-39", "GI-18", "GII-40"], "2026-11-26": ["GII-41", "GI-19", "GII-42", "GII-43"], "2026-11-27": ["GI-20", "GII-44", "GII-45", "GI-21"], "2026-11-28": ["GII-50", "GII-23", "GI-22", "GII-24"], "2026-11-29": ["GII-25", "GI-23", "GII-26", "GII-27"], "2026-11-30": ["GI-24*", "GII-28", "GII-29", "GI-24"], "2026-12-01": ["GII-30", "GII-31", "GI-25*"], "2026-12-02": ["GII-19", "GII-20", "GI-25", "GII-21"], "2026-12-03": ["GII-22", "GI-26", "GII-32", "GII-33"], "2026-12-04": ["GI-27", "GII-34", "GII-35", "GI-28"], "2026-12-05": ["GII-36", "GII-37", "GI-29", "GII-38"], "2026-12-06": ["GII-46", "GI-30", "GII-47", "GII-48"], "2026-12-07": ["GI-31", "GII-49", "GII-70", "GI-32"], "2026-12-08": ["GII-1", "GII-2", "GI-33", "GII-3", "GII-4"], "2026-12-09": ["GI-34", "GII-5"], "2026-12-10": ["GII-6", "GI-35", "GII-7"], "2026-12-11": ["GII-8", "GI-1", "GII-9"], "2026-12-12": ["GII-10", "GI-2", "GII-11"], "2026-12-13": ["GII-12", "GI-3", "GII-13"], "2026-12-14": ["GII-14", "GI-4", "GII-15"], "2026-12-15": ["GII-16"], "2026-12-16": ["GI-5", "GII-17", "GII-18"], "2026-12-17": ["GI-6", "GI-7", "GI-8", "GI-9"], "2026-12-18": ["GI-10", "GI-11"]};
+const ORIG0="2026-11-18";
+function act(o){let n=difDias(ORIG0,S.inicio||ORIG0);(S.pausas||[]).forEach(p=>{if(p.orig<=o)n+=p.dias});return sumar(o,n)}
+function planDe(a){ // temas y notas previstos para la fecha real a
+  const it=[],nt=[];
+  for(const o in DIARIO)if(act(o)===a)it.push(...DIARIO[o]);
+  for(const o in NOTAS)if(act(o)===a)nt.push(NOTAS[o]);
+  return {it,nt};
+}
+function finPlan(){return act(Object.keys(DIARIO).sort().pop())}
+const nombre=id=>{const [g,n]=id.split("-");return NOMBRES[g==="GI"?"I":"II"][+n-1]||""};
+
+// ---------- fechas ----------
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const desdeIso=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d,12)};
+const sumar=(s,n)=>{const d=desdeIso(s);d.setDate(d.getDate()+n);return iso(d)};
+const hoy=()=>iso(new Date());
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const largo=s=>{const d=desdeIso(s);return DIAS[d.getDay()]+" "+d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear()};
+const corto=s=>{const d=desdeIso(s);return d.getDate()+"/"+(d.getMonth()+1)};
+const difDias=(a,b)=>Math.round((desdeIso(b)-desdeIso(a))/864e5);
+
+// ---------- datos ----------
+let S;
+function nuevo(){return {v:1,intervalos:[1,7,21],examen:"2027-01-15",estudios:[],repasos:[],ultimaCopia:null,sig:1}}
+function cargar(){try{S=JSON.parse(localStorage.getItem(KEY))||nuevo()}catch(e){S=nuevo()} if(!S.sig)S.sig=1}
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert("No se han podido guardar los datos en este navegador. Exporta una copia.")}}
+let deshacer=null;
+function cambio(texto){ // llamar ANTES de modificar
+  deshacer=JSON.stringify(S);
+  mostrarToast(texto);
+}
+function aplicar(){guardar();pintar()}
+
+let sel=hoy(), mesVista=sel.slice(0,7), grupo="II";
+
+function cadena(tema,fecha,origen){
+  S.intervalos.forEach((n,i)=>S.repasos.push({id:S.sig++,tema,vence:sumar(fecha,n),paso:i+1,de:origen,hecho:null,res:null}));
+}
+function marcarEstudio(tema){
+  if(S.estudios.some(e=>e.tema===tema&&e.fecha===sel)){mostrarToast(tema+" ya está marcado ese día",false);return}
+  cambio(tema+" estudiado el "+corto(sel));
+  // una nueva vuelta sustituye a los repasos pendientes de ese tema
+  S.repasos=S.repasos.filter(r=>!(r.tema===tema&&!r.hecho));
+  const id=S.sig++;
+  S.estudios.push({id,tema,fecha:sel});
+  cadena(tema,sel,id);
+  aplicar();
+}
+function quitarEstudio(id){
+  const e=S.estudios.find(x=>x.id===id); if(!e)return;
+  cambio("Quitado "+e.tema+" del "+corto(e.fecha));
+  S.estudios=S.estudios.filter(x=>x.id!==id);
+  S.repasos=S.repasos.filter(r=>!(r.de===id&&!r.hecho));
+  aplicar();
+}
+function hacerRepaso(id,res){
+  const r=S.repasos.find(x=>x.id===id); if(!r)return;
+  cambio("Repaso de "+r.tema+(res==="ok"?" hecho":" flojo: se reinicia la cadena"));
+  r.hecho=sel; r.res=res;
+  if(res==="ok"&&r.paso===S.intervalos.length){ // último repaso = nueva vuelta del tema
+    const id=S.sig++;S.estudios.push({id,tema:r.tema,fecha:sel,vuelta:true});
+    S.repasos=S.repasos.filter(x=>!(x.tema===r.tema&&!x.hecho));
+    cadena(r.tema,sel,id);
+  }
+  if(res==="mal"){
+    S.repasos=S.repasos.filter(x=>!(x.tema===r.tema&&!x.hecho));
+    cadena(r.tema,sel,r.de);
+  }
+  aplicar();
+}
+function deshacerRepaso(id){
+  const r=S.repasos.find(x=>x.id===id); if(!r)return;
+  cambio("Repaso de "+r.tema+" vuelto a pendiente");
+  r.hecho=null;r.res=null; aplicar();
+}
+
+function aplazar(){
+  const o=[...Object.keys(DIARIO),...Object.keys(NOTAS)].sort().find(x=>act(x)>=sel); if(!o)return;
+  cambio("Plan aplazado 1 día desde el "+corto(sel));
+  S.pausas=S.pausas||[];S.pausas.push({orig:o,dias:1});aplicar();
+}
+// ---------- pintar ----------
+const $=id=>document.getElementById(id);
+function li(html){const l=document.createElement("li");l.innerHTML=html;return l}
+function pintar(){
+  $("fSel").value=sel;
+  $("tDia").textContent=(sel===hoy()?"Hoy, ":"")+largo(sel);
+  // aviso copia
+  const dc=S.ultimaCopia?difDias(S.ultimaCopia,hoy()):null;
+  $("avisoCopia").innerHTML=(S.estudios.length&&(dc===null||dc>=7))?'<div class="aviso">'+(dc===null?"Aún no has exportado ninguna copia.":"Hace "+dc+" días de tu última copia.")+' Conviene «Exportar copia» una vez por semana.</div>':"";
+  // repasos pendientes
+  const pend=S.repasos.filter(r=>!r.hecho&&r.vence<=sel).sort((a,b)=>a.vence.localeCompare(b.vence)||a.tema.localeCompare(b.tema));
+  const L=$("lRepasos");L.innerHTML="";
+  if(!pend.length)L.innerHTML='<li class="vacio">Nada pendiente</li>';
+  pend.forEach(r=>{
+    const atr=r.vence<sel;
+    const x=li(`<span class="${atr?"atr":""}"><b>${r.tema}</b> ${nombre(r.tema)} <span class="etq">· repaso ${r.paso}${atr?" · tocaba el "+corto(r.vence):""}</span></span>
+      <span><button class="peq prim">✓ Bien</button> <button class="peq" title="Lo llevo flojo: reinicia los repasos desde este día">↺ Flojo</button></span>`);
+    const [b1,b2]=x.querySelectorAll("button");b1.onclick=()=>hacerRepaso(r.id,"ok");b2.onclick=()=>hacerRepaso(r.id,"mal");
+    L.appendChild(x);
+  });
+  // hechos ese día
+  const H=$("lHechos");H.innerHTML="";
+  const hechos=S.repasos.filter(r=>r.hecho===sel);
+  if(!hechos.length)H.innerHTML='<li class="vacio">Ninguno</li>';
+  hechos.forEach(r=>{const x=li(`<span><b>${r.tema}</b> ${nombre(r.tema)} <span class="etq">· repaso ${r.paso} · ${r.res==="ok"?"bien":"flojo"}</span></span><button class="peq">Deshacer</button>`);x.querySelector("button").onclick=()=>deshacerRepaso(r.id);H.appendChild(x)});
+  // estudiados ese día
+  const E=$("lEstudiados");E.innerHTML="";
+  const est=S.estudios.filter(e=>e.fecha===sel);
+  if(!est.length)E.innerHTML='<li class="vacio">Ninguno: pulsa un tema abajo para marcarlo</li>';
+  est.forEach(e=>{const prox=S.intervalos.map(n=>corto(sumar(e.fecha,n))).join(" · ");
+    const x=li(`<span><b>${e.tema}</b> ${nombre(e.tema)} <span class="etq">· repasos: ${prox}</span></span><button class="peq">Quitar</button>`);x.querySelector("button").onclick=()=>quitarEstudio(e.id);E.appendChild(x)});
+  const PD=$("planDia");PD.innerHTML="";
+  const {it:pd,nt}=planDe(sel);
+  nt.forEach(t=>{const e=document.createElement("div");e.className="aviso";e.style.width="100%";e.textContent=t;PD.appendChild(e)});
+  const ini=act(ORIG0);
+  if(!pd.length&&!nt.length){
+    if(sel<ini){PD.innerHTML='<span class="vacio">El plan empieza el '+largo(ini)+'. </span>';const b=document.createElement("button");b.className="peq";b.textContent="Ir al "+corto(ini);b.onclick=()=>irA(ini);PD.appendChild(b)}
+    else PD.innerHTML='<span class="vacio">Sin temas nuevos previstos: dedica el día a los repasos y a lo que diga el plan de la semana.</span>';
+  }
+  pd.forEach(x=>{const t=x.replace("*","");const ok=S.estudios.some(e=>e.tema===t);const b=document.createElement("button");
+    b.className="chip"+(ok?" v3":"");b.textContent=x;b.title=nombre(t)+(x.endsWith("*")?" · versión de estudio":"")+(ok?" · ya estudiado":"");b.onclick=()=>marcarEstudio(t);PD.appendChild(b)});
+  if(sel>=act(ORIG0)&&sel<=finPlan()){const b=document.createElement("button");b.className="peq";b.style.marginLeft="auto";b.textContent="Este día no puedo: aplazar el plan 1 día";b.onclick=aplazar;PD.appendChild(b)}
+  pintarChips();pintarCal();pintarPlan();pintarProgreso();
+  $("iInt").value=S.intervalos.join(", ");$("iIni").value=S.inicio||ORIG0;
+  const np=(S.pausas||[]).reduce((a,p)=>a+p.dias,0),fin=finPlan(),retr=difDias("2026-12-18",fin);
+  $("infoPlan").innerHTML="La 1.ª vuelta termina el <b>"+corto(fin)+"</b>"+(np?" ("+np+" día(s) aplazados)":"")+(retr>0?". <span class=\"atr\">"+retr+" día(s) más tarde de lo previsto: recupéralos en Navidad para llegar al "+corto(S.examen||"2027-01-15")+" con las vueltas de enero.</span>":".");$("iExam").value=S.examen||"";
+}
+function vueltas(t){return S.estudios.filter(e=>e.tema===t).length}
+function pintarChips(){
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("act",b.dataset.g===grupo));
+  const C=$("chips");C.innerHTML="";
+  const pref=grupo==="I"?"GI-":"GII-";
+  NOMBRES[grupo].forEach((nm,i)=>{
+    const t=pref+(i+1),v=vueltas(t);
+    const b=document.createElement("button");
+    b.className="chip"+(v>=3?" v3":v===2?" v2":v===1?" v1":"")+(S.estudios.some(e=>e.tema===t&&e.fecha===sel)?" hoy":"");
+    b.title=t+" · "+nm+" · "+v+" vuelta(s)";
+    b.innerHTML=(i+1)+(v?" <small>×"+v+"</small>":"");
+    b.onclick=()=>marcarEstudio(t);
+    C.appendChild(b);
+  });
+}
+function pintarCal(){
+  const [y,m]=mesVista.split("-").map(Number);
+  $("tMes").textContent=MESES[m-1]+" "+y;
+  const C=$("cal");C.innerHTML="";
+  ["L","M","X","J","V","S","D"].forEach(d=>{const e=document.createElement("div");e.className="dn";e.textContent=d;C.appendChild(e)});
+  const ini=new Date(y,m-1,1,12);const off=(ini.getDay()+6)%7;ini.setDate(ini.getDate()-off);
+  const h=hoy();
+  for(let k=0;k<42;k++){
+    const s=iso(ini);ini.setDate(ini.getDate()+1);
+    const nE=S.estudios.filter(e=>e.fecha===s).length;
+    const prev=S.repasos.filter(r=>r.vence===s&&!r.hecho);
+    const nA=prev.filter(()=>s<h).length, nR=prev.length-nA;
+    const nOk=S.repasos.filter(r=>r.hecho===s).length;
+    const pl=planDe(s);const nP=pl.it.filter(x=>!S.estudios.some(e=>e.tema===x.replace('*',''))).length;
+    const d=document.createElement("div");
+    d.className="d"+(s.slice(0,7)!==mesVista?" otro":"")+(s===sel?" sel":"")+(s===h?" hoy":"")+(s===S.examen?" exam":"");
+    d.innerHTML=`<div class="num">${+s.slice(8)}</div>`+(nE?`<b class="b e">E${nE}</b>`:"")+(nR?`<b class="b r">R${nR}</b>`:"")+(nA?`<b class="b a">R${nA}</b>`:"")+(nOk?`<b class="b ok">✓${nOk}</b>`:"")+(nP?`<b class="b p">P${nP}</b>`:"")+(pl.nt.length?`<b class="b a">!</b>`:"")+(s===S.examen?'<div class="etq">examen</div>':"");
+    d.onclick=()=>{sel=s;pintar()};
+    C.appendChild(d);
+    if(k>=34&&ini.getMonth()!==m-1&&(ini.getDay()+6)%7===0)break;
+  }
+}
+function pintarPlan(){
+  const P=$("plan");P.innerHTML="";
+  let p=PLAN.find(x=>sel>=(x.d<ORIG0?act(ORIG0):act(x.d))&&sel<=act(x.h));
+  if(!p&&sel<act(ORIG0))p=PLAN[0];
+  if(!p){P.innerHTML='<div class="vacio">No hay plan para esta fecha.</div>';return}
+  const pd0=p.d<ORIG0?act(ORIG0):act(p.d),ph0=act(p.h);
+  const hechos=p.temas.filter(t=>S.estudios.some(e=>e.tema===t));
+  P.innerHTML=`<h3>${p.t} (${corto(pd0)} – ${corto(ph0)})</h3>`+(p.temas.length?`<div class="etq">${hechos.length} de ${p.temas.length} temas ya estudiados</div>`:"")+(p.nota?`<div class="etq" style="margin:3px 0">${p.nota}</div>`:"");
+  const tb=document.createElement("div");
+  for(let f=pd0;f<=ph0;f=sumar(f,1)){
+    const {it,nt}=planDe(f); if(!it.length&&!nt.length)continue;
+    const row=document.createElement("div");row.className="diaPlan"+(f===sel?" selp":"");
+    const lab=document.createElement("button");lab.className="peq diaLab";lab.textContent=DIAS[desdeIso(f).getDay()].slice(0,3)+" "+corto(f);
+    lab.title="Ver este día";lab.onclick=()=>irA(f);row.appendChild(lab);
+    const ch=document.createElement("div");ch.className="chips";
+    nt.forEach(t=>{const e=document.createElement("span");e.className="b a";e.style.padding="2px 6px";e.textContent=t;ch.appendChild(e)});
+    it.forEach(x=>{const t=x.replace("*","");const ok=S.estudios.some(e=>e.tema===t);const b=document.createElement("button");
+      b.className="chip"+(ok?" v3":"");b.textContent=x;b.title=nombre(t)+(ok?" · ya estudiado":" · pulsa para marcarlo estudiado el "+corto(sel));
+      b.onclick=()=>marcarEstudio(t);ch.appendChild(b)});
+    row.appendChild(ch);tb.appendChild(row);
+  }
+  if(!tb.children.length&&p.temas.length){const ch=document.createElement("div");ch.className="chips";
+    p.temas.forEach(t=>{const b=document.createElement("button");b.className="chip"+(hechos.includes(t)?" v3":"");b.textContent=t;b.onclick=()=>marcarEstudio(t);ch.appendChild(b)});tb.appendChild(ch)}
+  P.appendChild(tb);
+}
+function pintarProgreso(){
+  const total=105, conVuelta=new Set(S.estudios.map(e=>e.tema)).size;
+  const v2=Object.values(S.estudios.reduce((a,e)=>(a[e.tema]=(a[e.tema]||0)+1,a),{})).filter(n=>n>=2).length;
+  const h=hoy();
+  const atr=S.repasos.filter(r=>!r.hecho&&r.vence<h).length;
+  const ok=S.repasos.filter(r=>r.hecho&&r.res==="ok").length, mal=S.repasos.filter(r=>r.hecho&&r.res==="mal").length;
+  const quedan=S.examen?difDias(h,S.examen):null;
+  $("progreso").innerHTML=`
+   <div class="fila2" style="justify-content:space-between"><span>Temas con al menos 1 vuelta: <b>${conVuelta} / ${total}</b></span><span>Con 2 o más: <b>${v2}</b></span></div>
+   <div class="barra"><div style="width:${(conVuelta/total*100).toFixed(1)}%"></div></div>
+   <div class="fila2">Repasos hechos: <b>${ok}</b> bien · <b>${mal}</b> flojos · <span class="${atr?"atr":""}">atrasados: <b>${atr}</b></span></div>
+   ${quedan!==null?`<div class="fila2">Quedan <b>${quedan}</b> días para el ${corto(S.examen)}.</div>`:""}`;
+}
+
+// ---------- toast ----------
+let tt;
+function mostrarToast(txt,conDeshacer=true){
+  $("tTxt").textContent=txt;$("tUndo").style.display=conDeshacer?"":"none";$("toast").style.display="flex";
+  clearTimeout(tt);tt=setTimeout(()=>{$("toast").style.display="none"},6000);
+}
+$("tUndo").onclick=()=>{if(deshacer){S=JSON.parse(deshacer);deshacer=null;aplicar()}$("toast").style.display="none"};
+
+// ---------- eventos ----------
+function irA(s){sel=s;mesVista=s.slice(0,7);pintar()}
+$("bPrev").onclick=()=>irA(sumar(sel,-1));
+$("bNext").onclick=()=>irA(sumar(sel,1));
+$("bHoy").onclick=()=>irA(hoy());
+$("fSel").onchange=e=>{if(e.target.value)irA(e.target.value)};
+$("mPrev").onclick=()=>{const [y,m]=mesVista.split("-").map(Number);const d=new Date(y,m-2,1,12);mesVista=iso(d).slice(0,7);pintarCal()};
+$("mNext").onclick=()=>{const [y,m]=mesVista.split("-").map(Number);const d=new Date(y,m,1,12);mesVista=iso(d).slice(0,7);pintarCal()};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{grupo=b.dataset.g;pintarChips()});
+$("bInt").onclick=()=>{
+  const v=$("iInt").value.split(/[,; ]+/).map(Number).filter(n=>n>0&&Number.isInteger(n));
+  if(!v.length){alert("Escribe los días separados por comas, por ejemplo: 1, 7, 21, 45");return}
+  v.sort((a,b)=>a-b);
+  if(!confirm("Los nuevos intervalos ("+v.join(", ")+") se aplicarán a los temas que marques a partir de ahora. Los repasos ya programados no cambian. ¿Guardar?"))return;
+  cambio("Intervalos cambiados");S.intervalos=v;aplicar();
+};
+$("bIni").onclick=()=>{const v=$("iIni").value;if(!v)return;cambio("El plan empieza el "+corto(v));S.inicio=v;aplicar()};
+$("bPaus").onclick=()=>{if(!(S.pausas||[]).length)return;cambio("Aplazamientos quitados");S.pausas=[];aplicar()};
+$("bExam").onclick=()=>{cambio("Fecha de examen guardada");S.examen=$("iExam").value||null;aplicar()};
+$("bExp").onclick=()=>{
+  S.ultimaCopia=hoy();guardar();
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="copia_repasos_A1.2004_"+hoy()+".json";
+  document.body.appendChild(a);a.click();a.remove();pintar();
+};
+$("bImpBtn").onclick=()=>$("iImp").click();
+$("iImp").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.estudios)||!Array.isArray(d.repasos))throw 0;
+      if(!confirm("Se sustituirán los datos de este navegador por los de la copia ("+d.estudios.length+" estudios registrados). ¿Continuar?"))return;
+      cambio("Copia importada");S=d;if(!S.sig)S.sig=1+Math.max(0,...S.estudios.map(x=>x.id),...S.repasos.map(x=>x.id));aplicar();
+    }catch(err){alert("El archivo no es una copia válida de esta herramienta.")}};
+  r.readAsText(f);e.target.value="";
+};
+$("bBorrar").onclick=()=>{if(confirm("¿Borrar todos los datos? Exporta antes una copia si la quieres conservar.")){cambio("Datos borrados");S=nuevo();aplicar()}};
+
+cargar();pintar();
+</script>
+</body>
+</html>
